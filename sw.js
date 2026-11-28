@@ -1,7 +1,7 @@
 // Service worker: menyimpan "cangkang" aplikasi (halaman pembungkus + ikon) agar terbuka cepat dan bisa diinstal.
 // Data dan layar aplikasi tetap diambil dari server Apps Script, jadi tetap perlu internet.
 const CACHE = 'rebagging-shell-v1';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
