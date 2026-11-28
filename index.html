@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rebagging</title>
+<meta name="theme-color" content="#0c3b3f">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+  html,body{margin:0;height:100%;background:#0c3b3f;overflow:hidden;font-family:system-ui,-apple-system,Roboto,Arial,sans-serif}
+  iframe{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .25s}
+  iframe.on{opacity:1}
+  #splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#e7f0ef;text-align:center;padding:24px;background:#0c3b3f}
+  #splash img{width:96px;height:96px;border-radius:22px}
+  #splash b{font-size:18px}
+  #splash p{margin:0;font-size:14px;color:#8fa4a8;max-width:320px}
+  .sp{width:28px;height:28px;border:3px solid #173a3a;border-top-color:#35b5a8;border-radius:50%;animation:s 1s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  button{font:inherit;padding:11px 22px;border:0;border-radius:10px;background:#35b5a8;color:#06201e;font-weight:600}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="splash">
+  <img src="icons/icon-192.png" alt="">
+  <b>Data Rebagging</b>
+  <div class="sp" id="sp"></div>
+  <p id="msg">Memuat aplikasi…</p>
+  <button id="retry" hidden>Coba lagi</button>
+</div>
+<iframe id="app" title="Rebagging"></iframe>
+<script>
+// Ganti dengan URL web app Apps Script (yang berakhiran /exec).
+const APP_URL = 'https://script.google.com/macros/s/AKfycbyb2I-pCGzXWSdF7jnuLd3s-jsn7GWcM-vpfyfQTx7Is0oIJPz5EhqvKm7ktRxahJ2g/exec';
+
+const f = document.getElementById('app'), sp = document.getElementById('splash'),
+      msg = document.getElementById('msg'), retry = document.getElementById('retry'), spin = document.getElementById('sp');
+let timer = null;
+
+function gagal(teks) { spin.hidden = true; msg.textContent = teks; retry.hidden = false; sp.hidden = false; f.classList.remove('on'); }
+function muat() {
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(APP_URL)) { gagal('URL aplikasi belum diisi. Buka index.html lalu isi APP_URL dengan URL web app (/exec).'); return; }
+  if (!navigator.onLine) { gagal('Tidak ada koneksi internet. Sambungkan internet lalu ketuk Coba lagi.'); return; }
+  spin.hidden = false; retry.hidden = true; msg.textContent = 'Memuat aplikasi…'; sp.hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => gagal('Aplikasi terlalu lama dimuat. Periksa sinyal, lalu ketuk Coba lagi.'), 25000);
+  f.src = APP_URL;
+}
+f.addEventListener('load', () => {
+  if (!f.src || f.src === 'about:blank') return;
+  clearTimeout(timer); sp.hidden = true; f.classList.add('on');
+});
+retry.onclick = muat;
+window.addEventListener('online', () => { if (!f.classList.contains('on')) muat(); });
+muat();
+
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+</body>
+</html>
